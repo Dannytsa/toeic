@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>TOEIC 單字跳跳</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3FF;--ink:#17224D;--card:#fff;--line:#D5DEFA;--pri:#3B5BFF;--onpri:#fff;--pop:#FFC933;--good:#19A974;--bad:#E5484D;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1633;--ink:#EAF0FF;--card:#1B2552;--line:#2F3B7A;--pri:#7C93FF;--onpri:#0F1633;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1633;--ink:#EAF0FF;--card:#1B2552;--line:#2F3B7A;--pri:#7C93FF;--onpri:#0F1633;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:28px;margin:6px 0 4px}
+.sub{margin:0 0 14px;opacity:.75}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
+.chip b{color:var(--pri)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.big{display:block;width:100%;text-align:left;border:0;border-radius:22px;padding:16px 18px;margin-bottom:12px;font:inherit;font-weight:700;font-size:20px;cursor:pointer;color:#17224D}
+.big small{display:block;font-weight:500;font-size:14px;opacity:.8}
+.g1{background:var(--pop)}.g2{background:#9BE7C4}.g3{background:#FFB4A2}
+.btn{border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:700;background:var(--pri);color:var(--onpri);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4}
+.link{background:none;border:0;color:var(--ink);font:inherit;opacity:.7;padding:6px 0;cursor:pointer}
+.word{font-size:40px;font-weight:700;text-align:center;margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.opt{display:block;width:100%;margin:10px 0;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.opt.good{background:var(--good);border-color:var(--good);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mc{min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;padding:6px;cursor:pointer}
+.mc.up{background:var(--pop);color:#17224D;border-color:var(--pop)}
+.mc.ok{background:var(--good);color:#fff;border-color:var(--good);opacity:.85}
+.en{font-size:22px;font-weight:700}
+.zh{opacity:.8}
+.msg{color:var(--bad);font-size:15px}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script>
+// [英文, 詞性, 中文, 例句, 例句中文]  想加單字就在這裡接著新增
+const W=[
+["attend","v.","參加；出席","Please attend the meeting at nine.","請在九點參加會議。"],
+["schedule","n.","時間表；行程","The schedule is on the wall.","時間表貼在牆上。"],
+["deadline","n.","截止期限","The deadline is next Friday.","截止日是下週五。"],
+["invoice","n.","發票；請款單","Please send me the invoice today.","請今天把發票寄給我。"],
+["receipt","n.","收據","Keep the receipt for your records.","請留著收據備查。"],
+["refund","n.","退款","You can get a full refund.","你可以拿到全額退款。"],
+["order","n.","訂單","We received your order yesterday.","我們昨天收到你的訂單。"],
+["delivery","n.","送貨","The delivery arrives on Monday.","貨物星期一送到。"],
+["customer","n.","顧客","The customer is waiting outside.","顧客正在外面等。"],
+["manager","n.","經理","The manager will see you now.","經理現在要見你。"],
+["employee","n.","員工","Each employee gets a new badge.","每位員工都會拿到新識別證。"],
+["applicant","n.","應徵者","The applicant has two years of experience.","這位應徵者有兩年經驗。"],
+["resume","n.","履歷","Please attach your resume.","請附上你的履歷。"],
+["interview","n.","面試","My interview is at ten.","我的面試在十點。"],
+["salary","n.","薪水","The salary is paid monthly.","薪水按月發放。"],
+["promote","v.","升遷；促銷","She was promoted last year.","她去年升遷了。"],
+["colleague","n.","同事","My colleague helped me with the report.","我的同事幫我處理報告。"],
+["department","n.","部門","He works in the sales department.","他在業務部門工作。"],
+["budget","n.","預算","We need a bigger budget.","我們需要更多預算。"],
+["contract","n.","合約","Please read the contract carefully.","請仔細閱讀合約。"],
+["sign","v.","簽名","Sign here, please.","請在這裡簽名。"],
+["submit","v.","提交","Submit the form by noon.","請在中午前提交表格。"],
+["approve","v.","核准；同意","The boss approved the plan.","老闆核准了這個計畫。"],
+["reserve","v.","預訂","I reserved a table for four.","我訂了四人桌。"],
+["flight","n.","航班","Our flight leaves at six.","我們的航班六點起飛。"],
+["luggage","n.","行李","Your luggage is over there.","你的行李在那邊。"],
+["passport","n.","護照","Do not forget your passport.","別忘了你的護照。"],
+["itinerary","n.","旅程表","The itinerary includes three cities.","旅程表包含三個城市。"],
+["delay","n.","延誤","There is a delay on the train.","火車有延誤。"],
+["cancel","v.","取消","They canceled the meeting.","他們取消了會議。"],
+["reschedule","v.","改期","Can we reschedule for Tuesday?","我們可以改到星期二嗎？"],
+["available","adj.","有空的；可用的","Is the room available tomorrow?","房間明天可以用嗎？"],
+["supplies","n.","用品；補給","We need more office supplies.","我們需要更多辦公用品。"],
+["equipment","n.","設備","The equipment is brand new.","這些設備是全新的。"],
+["install","v.","安裝","The technician will install the printer.","技術人員會安裝印表機。"],
+["repair","v.","修理","Can you repair this computer?","你能修這台電腦嗎？"],
+["broken","adj.","壞掉的","The copy machine is broken.","影印機壞了。"],
+["discount","n.","折扣","We offer a ten percent discount.","我們提供九折優惠。"],
+["price","n.","價格","The price is very reasonable.","價格非常合理。"],
+["offer","v.","提供","The hotel offers free breakfast.","這間飯店提供免費早餐。"],
+["purchase","v.","購買","You can purchase tickets online.","你可以在網路上購票。"],
+["warranty","n.","保固","The warranty lasts one year.","保固期為一年。"],
+["quality","n.","品質","The quality is excellent.","品質非常好。"],
+["shipment","n.","貨運；出貨","The shipment will arrive soon.","貨很快就會到。"],
+["inventory","n.","庫存","Check the inventory every week.","每週檢查庫存。"],
+["agenda","n.","議程","The agenda has five items.","議程有五個項目。"],
+["presentation","n.","簡報","Her presentation was clear.","她的簡報很清楚。"],
+["report","n.","報告","I will finish the report today.","我今天會完成報告。"],
+["proposal","n.","提案","We like your proposal.","我們喜歡你的提案。"],
+["appointment","n.","預約；約定","I have a dentist appointment today.","我今天要看牙醫。"],
+["conference","n.","研討會；會議","The conference starts on Monday.","研討會星期一開始。"],
+["client","n.","客戶","We have a meeting with a new client.","我們要和新客戶開會。"],
+["supervisor","n.","主管","Ask your supervisor for help.","請向你的主管求助。"],
+["assistant","n.","助理","My assistant will call you back.","我的助理會回電給你。"],
+["candidate","n.","候選人","The best candidate got the job.","最好的人選得到了這份工作。"],
+["position","n.","職位","She applied for the manager position.","她應徵了經理的職位。"],
+["vacancy","n.","職缺；空房","There is a vacancy in our office.","我們辦公室有一個職缺。"],
+["retire","v.","退休","He will retire next year.","他明年會退休。"],
+["training","n.","訓練","New staff must take the training.","新員工必須參加訓練。"],
+["benefit","n.","福利；好處","The job has good benefits.","這份工作福利很好。"],
+["bonus","n.","獎金","Everyone received a bonus.","每個人都拿到獎金。"],
+["overtime","n.","加班","I worked overtime last night.","我昨晚加班了。"],
+["vacation","n.","假期","She is on vacation this week.","她這週在休假。"],
+["resign","v.","辭職","He decided to resign.","他決定辭職。"],
+["hire","v.","僱用","We plan to hire two people.","我們打算僱用兩個人。"],
+["confirm","v.","確認","Please confirm your address.","請確認你的地址。"],
+["request","n.","要求；請求","We got a request from a customer.","我們收到一位顧客的要求。"],
+["reply","v.","回覆","Please reply by email.","請用電子郵件回覆。"],
+["attach","v.","附上","I attached the file to this email.","我把檔案附在這封信裡。"],
+["forward","v.","轉寄","Can you forward this message to Tom?","你可以把這封信轉寄給湯姆嗎？"],
+["notice","n.","通知；公告","There is a notice on the door.","門上有一張公告。"],
+["announce","v.","宣布","The company will announce the news today.","公司今天會宣布這個消息。"],
+["remind","v.","提醒","Please remind me about the meeting.","請提醒我開會的事。"],
+["extend","v.","延長","They extended the deadline.","他們延長了截止日。"],
+["arrange","v.","安排","I will arrange a taxi for you.","我會幫你安排計程車。"],
+["prepare","v.","準備","We need to prepare for the trip.","我們需要為旅行做準備。"],
+["complete","v.","完成","Complete the form and return it.","請填完表格並交回。"],
+["review","v.","檢查；審閱","Please review the document.","請審閱這份文件。"],
+["revise","v.","修改","He revised the schedule.","他修改了時間表。"],
+["improve","v.","改善","We want to improve our service.","我們想改善我們的服務。"],
+["increase","v.","增加","Sales increased last month.","上個月銷售量增加了。"],
+["decrease","v.","減少","The cost decreased this year.","今年成本減少了。"],
+["expense","n.","開銷；費用","Travel expenses are paid by the company.","差旅費由公司支付。"],
+["payment","n.","付款","Payment is due on the first.","付款期限是一號。"],
+["balance","n.","餘額；平衡","Please check your account balance.","請查看你的帳戶餘額。"],
+["account","n.","帳戶；帳號","I opened a new bank account.","我開了一個新的銀行帳戶。"],
+["tax","n.","稅","The price includes tax.","價格已含稅。"],
+["fee","n.","費用","There is a small fee for parking.","停車要收一點費用。"],
+["rent","v.","租","We rent an office downtown.","我們在市中心租了一間辦公室。"],
+["cashier","n.","收銀員","Pay the cashier at the front.","請在前面向收銀員付款。"],
+["aisle","n.","走道","The milk is in aisle five.","牛奶在第五走道。"],
+["item","n.","項目；商品","This item is out of stock.","這項商品缺貨。"],
+["brand","n.","品牌","It is a famous brand.","這是一個知名品牌。"],
+["product","n.","產品","The new product sells well.","新產品賣得很好。"],
+["manufacture","v.","製造","They manufacture car parts.","他們製造汽車零件。"],
+["supplier","n.","供應商","Our supplier is based in Taiwan.","我們的供應商位於台灣。"],
+["facility","n.","設施","The hotel has a fitness facility.","這間飯店有健身設施。"],
+["reception","n.","接待處；歡迎會","Please wait at the reception desk.","請在接待櫃檯等候。"],
+["elevator","n.","電梯","The elevator is on your left.","電梯在你的左手邊。"],
+["copy","v.","影印；複製","Please copy this page.","請影印這一頁。"],
+["file","n.","檔案","I saved the file on my desktop.","我把檔案存在桌面。"],
+["document","n.","文件","Sign the document here.","請在這份文件上簽名。"],
+["form","n.","表格","Fill out this form.","請填寫這張表格。"],
+["signature","n.","簽名","I need your signature.","我需要你的簽名。"],
+["memo","n.","備忘錄","She wrote a memo to the staff.","她寫了一份備忘錄給員工。"],
+["message","n.","訊息；留言","I left you a message.","我給你留了言。"],
+["mail","n.","郵件","The mail comes at noon.","郵件中午會到。"],
+["address","n.","地址","What is your home address?","你家的地址是什麼？"],
+["envelope","n.","信封","Put the letter in an envelope.","把信放進信封。"],
+["package","n.","包裹","A package arrived for you.","有一個你的包裹到了。"],
+["stamp","n.","郵票","I need a stamp.","我需要一張郵票。"],
+["desk","n.","書桌；櫃檯","The files are on my desk.","檔案在我的桌上。"],
+["printer","n.","印表機","The printer is out of paper.","印表機沒紙了。"],
+["screen","n.","螢幕","The screen is too bright.","螢幕太亮了。"],
+["password","n.","密碼","Do not share your password.","不要分享你的密碼。"],
+["software","n.","軟體","We use new software.","我們使用新的軟體。"],
+["network","n.","網路；人脈","The network is down.","網路斷線了。"],
+["update","v.","更新","Please update the list.","請更新這份名單。"],
+["backup","n.","備份","Make a backup of the data.","請備份資料。"],
+["discuss","v.","討論","Let us discuss the plan.","我們來討論這個計畫。"],
+["decide","v.","決定","We decided to wait.","我們決定等一等。"],
+["suggest","v.","建議","I suggest a short break.","我建議短暫休息。"],
+["agree","v.","同意","I agree with you.","我同意你。"],
+["opinion","n.","意見","What is your opinion?","你的意見是什麼？"],
+["topic","n.","主題","Today's topic is safety.","今天的主題是安全。"],
+["goal","n.","目標","Our goal is simple.","我們的目標很簡單。"],
+["plan","n.","計畫","The plan is ready.","計畫準備好了。"],
+["project","n.","專案","The project ends in May.","這個專案五月結束。"],
+["task","n.","任務","This task is easy.","這個任務很簡單。"],
+["team","n.","團隊","Our team works hard.","我們的團隊很努力。"],
+["leader","n.","領導者","He is a good leader.","他是個好領導。"],
+["member","n.","成員；會員","She is a team member.","她是團隊成員。"],
+["director","n.","主任；導演","The director called a meeting.","主任召開了會議。"],
+["board","n.","董事會；板","The board approved the plan.","董事會核准了計畫。"],
+["profit","n.","利潤","The company made a profit.","公司有獲利。"],
+["loss","n.","損失；虧損","We had a small loss.","我們有一點虧損。"],
+["cost","n.","成本","The cost is high.","成本很高。"],
+["income","n.","收入","Her income is stable.","她的收入很穩定。"],
+["sales","n.","銷售；業績","Sales rose this year.","今年業績上升。"],
+["market","n.","市場","The market is growing.","市場正在成長。"],
+["competitor","n.","競爭對手","Our competitor lowered prices.","我們的競爭對手降價了。"],
+["advertise","v.","刊登廣告","We advertise on TV.","我們在電視上打廣告。"],
+["survey","n.","調查","Please take our survey.","請填寫我們的調查。"],
+["trend","n.","趨勢","This is a new trend.","這是新趨勢。"],
+["growth","n.","成長","Growth was strong.","成長很強勁。"],
+["investment","n.","投資","It is a smart investment.","這是聰明的投資。"],
+["loan","n.","貸款","He applied for a loan.","他申請了貸款。"],
+["bank","n.","銀行","The bank closes at four.","銀行四點關門。"],
+["insurance","n.","保險","Do you have insurance?","你有保險嗎？"],
+["ticket","n.","票","I bought two tickets.","我買了兩張票。"],
+["gate","n.","登機門；大門","Go to gate twelve.","請到十二號登機門。"],
+["board","v.","登機；上車","Passengers may board now.","乘客現在可以登機。"],
+["arrive","v.","抵達","We arrive at noon.","我們中午抵達。"],
+["depart","v.","出發","The train departs at six.","火車六點出發。"],
+["destination","n.","目的地","What is your destination?","你的目的地是哪裡？"],
+["tour","n.","旅遊；參觀","We took a city tour.","我們參加了市區導覽。"],
+["tourist","n.","觀光客","Many tourists visit here.","很多觀光客來這裡。"],
+["lobby","n.","大廳","Meet me in the lobby.","在大廳跟我碰面。"],
+["guest","n.","客人","The guest checked in early.","客人提早入住。"],
+["menu","n.","菜單","May I see the menu?","可以給我看菜單嗎？"],
+["waiter","n.","服務生","The waiter brought water.","服務生送來了水。"],
+["bill","n.","帳單","Can I have the bill?","可以給我帳單嗎？"],
+["tip","n.","小費；秘訣","I left a tip.","我留了小費。"],
+["beverage","n.","飲料","Beverages are free.","飲料免費。"],
+["vegetarian","adj.","素食的","Do you have vegetarian meals?","你們有素食餐嗎？"],
+["recipe","n.","食譜","This recipe is easy.","這個食譜很簡單。"],
+["kitchen","n.","廚房","The kitchen is closed.","廚房關了。"],
+["parking","n.","停車","Parking is free here.","這裡停車免費。"],
+["traffic","n.","交通；車流","Traffic is heavy today.","今天車很多。"],
+["route","n.","路線","This route is faster.","這條路線比較快。"],
+["map","n.","地圖","Look at the map.","看一下地圖。"],
+["rental","n.","出租","We booked a rental car.","我們訂了租車。"],
+["shuttle","n.","接駁車","A shuttle goes to the airport.","有接駁車到機場。"],
+["platform","n.","月台；平台","Wait on platform two.","請在二號月台等候。"],
+["entrance","n.","入口","The entrance is on the left.","入口在左邊。"],
+["exit","n.","出口","Use the nearest exit.","請使用最近的出口。"],
+["floor","n.","樓層；地板","My office is on the third floor.","我的辦公室在三樓。"],
+["stairs","n.","樓梯","Take the stairs.","請走樓梯。"],
+["safety","n.","安全","Safety comes first.","安全第一。"],
+["emergency","n.","緊急情況","Call us in an emergency.","緊急時請打給我們。"],
+["medicine","n.","藥","Take this medicine twice a day.","這個藥一天吃兩次。"],
+["clinic","n.","診所","The clinic opens at nine.","診所九點開。"],
+["pharmacy","n.","藥局","The pharmacy is nearby.","藥局就在附近。"],
+["patient","n.","病人","The patient is resting.","病人正在休息。"],
+["prescription","n.","處方","I need a prescription.","我需要處方箋。"],
+["maintenance","n.","維修保養","Maintenance starts at noon.","維修保養中午開始。"],
+["renovation","n.","整修","The lobby is under renovation.","大廳正在整修。"],
+["construction","n.","施工；建設","Construction begins in May.","施工五月開始。"],
+["neighborhood","n.","社區；鄰近地區","It is a quiet neighborhood.","這是個安靜的社區。"],
+["apartment","n.","公寓","I rent a small apartment.","我租了一間小公寓。"],
+["landlord","n.","房東","Call the landlord.","打給房東。"],
+["tenant","n.","房客","The tenant paid the rent.","房客付了房租。"],
+["library","n.","圖書館","The library is open today.","圖書館今天有開。"],
+["museum","n.","博物館","The museum opens at ten.","博物館十點開。"],
+["exhibit","n.","展覽品","The new exhibit is popular.","新展覽很受歡迎。"],
+["ceremony","n.","典禮","The ceremony starts at five.","典禮五點開始。"],
+["award","n.","獎","She won an award.","她得了獎。"],
+["volunteer","n.","志工","We need more volunteers.","我們需要更多志工。"],
+["donate","v.","捐贈","They donated books.","他們捐了書。"],
+["be","v.","是；存在","I want to be a teacher.","我想當老師。"],
+["have","v.","有；擁有","We have a new office.","我們有一間新辦公室。"],
+["do","v.","做","What do you do?","你是做什麼的？"],
+["say","v.","說","What did she say?","她說了什麼？"],
+["get","v.","得到；取得","I got a new phone.","我買了新手機。"],
+["make","v.","製作；使","She makes coffee every day.","她每天煮咖啡。"],
+["go","v.","去","I go to work by bus.","我搭公車去上班。"],
+["know","v.","知道；認識","I know him well.","我很了解他。"],
+["take","v.","拿；搭乘","Take a seat, please.","請坐。"],
+["see","v.","看見；明白","I see your point.","我明白你的意思。"],
+["come","v.","來","Please come in.","請進。"],
+["think","v.","想；認為","I think it is a good idea.","我覺得這是個好主意。"],
+["look","v.","看；看起來","You look tired.","你看起來很累。"],
+["want","v.","想要","I want some water.","我想要一點水。"],
+["give","v.","給","Give me your phone number.","把你的電話號碼給我。"],
+["use","v.","使用","Can I use your pen?","我可以用你的筆嗎？"],
+["find","v.","找到；發現","I cannot find my keys.","我找不到我的鑰匙。"],
+["tell","v.","告訴","Tell me the truth.","告訴我實話。"],
+["ask","v.","問；要求","May I ask a question?","我可以問個問題嗎？"],
+["work","v.","工作；運作","I work in a bank.","我在銀行工作。"],
+["feel","v.","感覺","I feel much better today.","我今天覺得好多了。"],
+["try","v.","嘗試","Try this soup.","試試這個湯。"],
+["leave","v.","離開；留下","I leave home at eight.","我八點出門。"],
+["call","v.","打電話；稱呼","I will call you tonight.","我今晚會打給你。"],
+["need","v.","需要","We need more time.","我們需要更多時間。"],
+["keep","v.","保持；保留","Keep the change.","零錢不用找了。"],
+["let","v.","讓；允許","Let me help you.","讓我來幫你。"],
+["begin","v.","開始","The class begins at nine.","課九點開始。"],
+["help","v.","幫助","Can you help me?","你可以幫我嗎？"],
+["talk","v.","談話","We talked for an hour.","我們聊了一個小時。"],
+["turn","v.","轉；轉向","Turn left at the corner.","在轉角左轉。"],
+["start","v.","開始；啟動","Let us start now.","我們現在開始吧。"],
+["show","v.","展示；給……看","Show me your ticket.","請給我看你的票。"],
+["hear","v.","聽見","I cannot hear you.","我聽不到你說話。"],
+["play","v.","玩；播放；演奏","They play music at lunch.","他們午餐時播放音樂。"],
+["run","v.","跑；經營","She runs a small shop.","她經營一家小店。"],
+["move","v.","移動；搬家","We will move next month.","我們下個月要搬家。"],
+["like","v.","喜歡","I like this place.","我喜歡這個地方。"],
+["live","v.","住；生活","I live near the station.","我住在車站附近。"],
+["believe","v.","相信","I believe you.","我相信你。"],
+["hold","v.","握住；舉行","They hold meetings on Monday.","他們星期一開會。"],
+["bring","v.","帶來","Please bring your ID.","請帶身分證件。"],
+["happen","v.","發生","What happened?","發生了什麼事？"],
+["write","v.","寫","Write your name here.","請在這裡寫下你的名字。"],
+["provide","v.","提供","We provide free Wi-Fi.","我們提供免費無線網路。"],
+["sit","v.","坐","Please sit down.","請坐下。"],
+["stand","v.","站；忍受","Please stand in line.","請排隊站好。"],
+["lose","v.","遺失；輸","Do not lose your ticket.","不要弄丟你的票。"],
+["pay","v.","付款","I will pay by card.","我要刷卡付款。"],
+["meet","v.","見面；符合","Nice to meet you.","很高興認識你。"],
+["time","n.","時間；次數","What time is it?","現在幾點？"],
+["year","n.","年","I have worked here for a year.","我在這裡工作一年了。"],
+["people","n.","人們","Many people came to the party.","很多人來參加派對。"],
+["way","n.","方法；路","Which way is the station?","車站怎麼走？"],
+["day","n.","天；白天","Have a nice day.","祝你有美好的一天。"],
+["man","n.","男人","That man is my boss.","那位男士是我的老闆。"],
+["thing","n.","東西；事情","I forgot one thing.","我忘了一件事。"],
+["woman","n.","女人","The woman is waiting for you.","那位女士在等你。"],
+["life","n.","生活；生命","Life in the city is busy.","城市生活很忙碌。"],
+["child","n.","小孩","The child is sleeping.","孩子在睡覺。"],
+["world","n.","世界","They travel around the world.","他們環遊世界。"],
+["school","n.","學校","My school is near here.","我的學校離這裡很近。"],
+["state","n.","州；狀態","He lives in another state.","他住在別的州。"],
+["family","n.","家庭","My family is very big.","我的家庭很大。"],
+["student","n.","學生","She is a student.","她是學生。"],
+["group","n.","團體；一組","Our group has six people.","我們這組有六個人。"],
+["country","n.","國家","Which country are you from?","你來自哪個國家？"],
+["problem","n.","問題","We have a small problem.","我們有個小問題。"],
+["hand","n.","手","Wash your hands.","請洗手。"],
+["part","n.","部分","This is the best part.","這是最棒的部分。"],
+["place","n.","地方","This is a nice place.","這是個好地方。"],
+["case","n.","情況；案例；箱","In this case, we say no.","在這種情況下，我們說不。"],
+["week","n.","週","I work five days a week.","我一週工作五天。"],
+["system","n.","系統","The system is down.","系統當機了。"],
+["program","n.","節目；程式；計畫","This program is free.","這個計畫是免費的。"],
+["question","n.","問題","I have a question.","我有一個問題。"],
+["number","n.","數字；號碼","What is your phone number?","你的電話號碼是多少？"],
+["night","n.","夜晚","We stayed two nights.","我們住了兩晚。"],
+["point","n.","重點；要點","That is a good point.","這個重點很好。"],
+["home","n.","家","I am going home now.","我現在要回家了。"],
+["water","n.","水","May I have some water?","可以給我一些水嗎？"],
+["room","n.","房間；空間","Our room is on the fifth floor.","我們的房間在五樓。"],
+["mother","n.","母親","My mother is a nurse.","我媽媽是護理師。"],
+["area","n.","地區；區域","This area is very safe.","這個地區很安全。"],
+["money","n.","錢","I do not have much money.","我沒有很多錢。"],
+["story","n.","故事","Tell me a story.","講個故事給我聽。"],
+["fact","n.","事實","That is a fact.","那是事實。"],
+["month","n.","月","The rent is due every month.","房租每個月要付。"],
+["book","n.","書","I read a book every week.","我每週讀一本書。"],
+["good","adj.","好的","This is a good restaurant.","這是間好餐廳。"],
+["new","adj.","新的","We have a new manager.","我們有新經理了。"],
+["first","adj.","第一的","This is my first day.","這是我的第一天。"],
+["last","adj.","最後的；上一個的","I saw him last week.","我上週見過他。"],
+["long","adj.","長的；久的","It was a long meeting.","那是一場很長的會議。"],
+["great","adj.","很棒的","That is a great idea.","那是個很棒的點子。"],
+["little","adj.","小的；一點點的","I speak a little English.","我會說一點英文。"],
+["own","adj.","自己的","She has her own office.","她有自己的辦公室。"],
+["other","adj.","其他的","The other room is free.","另一間房間是空的。"],
+["old","adj.","老的；舊的","This building is very old.","這棟大樓很老舊。"]
+];
+const $=s=>document.querySelector(s),R=h=>{$("#app").innerHTML=h},
+sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),
+ALL=()=>W.map((w,i)=>i);
+let S={p:{},xp:0,streak:0,last:"",td:"",today:0};
+try{const r=localStorage.getItem("toeic1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("toeic1",JSON.stringify(S))}catch(e){}};
+const dstr=o=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4-o).toISOString().slice(0,10);
+function touch(){const d=dstr(0);if(S.td!==d){S.td=d;S.today=0}
+ if(S.last!==d){S.streak=S.last===dstr(864e5)?S.streak+1:1;S.last=d}save()}
+let voice=null;
+function speak(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;
+ voice=voice||s.getVoices().find(v=>v.lang==="en-US");if(voice)u.voice=voice;s.speak(u)}catch(e){}}
+function grade(i,ok){const p=S.p[i]||{b:0,d:0};p.b=ok?Math.min(p.b+1,5):0;
+ p.d=ok?Date.now()+[0,1,3,7,14,30][p.b]*864e5:Date.now();S.p[i]=p;S.xp+=ok?10:2;S.today++;touch()}
+function home(){const learned=Object.values(S.p).filter(x=>x.b>0).length,
+ today=S.td===dstr(0)?S.today:0,due=ALL().filter(i=>S.p[i]&&S.p[i].d<=Date.now()).length;
+ R(`<h1>TOEIC 單字跳跳</h1><p class="sub">每天玩幾分鐘，單字就會自己黏上來。</p>
+ <div class="chips"><span class="chip">連續 <b>${S.last===dstr(0)||S.last===dstr(864e5)?S.streak:0}</b> 天</span>
+ <span class="chip">等級 <b>${Math.floor(S.xp/100)+1}</b></span><span class="chip">今日 <b>${today}</b> 題</span>
+ <span class="chip">已學 <b>${learned}</b>/${W.length}</span></div>
+ <button class="big g1" onclick="listen()">聽音選義<small>聽發音，選出正確中文${due?`（有 ${due} 個字該複習）`:""}</small></button>
+ <button class="big g2" onclick="shadow()">影子跟讀<small>聽例句、錄下你的聲音、比對</small></button>
+ <button class="big g3" onclick="match()">翻牌配對<small>英文和中文配成一對，越快越高分</small></button>`)}
+function fin(t,m){touch();R(`<div class="card"><h1>${t}完成！</h1><p>${m}</p><p>累計 ${S.xp} XP</p></div><button class="btn" onclick="home()">回首頁</button>`)}
+// 聽音選義
+let Q=[],tot=0,ok=0,lock=false;
+function listen(){const n=Date.now(),due=ALL().filter(i=>S.p[i]&&S.p[i].d<=n),nw=ALL().filter(i=>!S.p[i]);
+ Q=sh(due).concat(sh(nw)).slice(0,10);
+ if(Q.length<10)Q=Q.concat(sh(ALL().filter(i=>!Q.includes(i))).slice(0,10-Q.length));
+ tot=Q.length;ok=0;lq()}
+function lq(){if(!Q.length)return fin("聽音選義",`第一次就答對 ${ok} / ${tot} 題`);
+ const i=Q[0],w=W[i];lock=false;
+ const o=sh([i,...sh(ALL().filter(j=>j!==i&&W[j][2]!==w[2])).slice(0,3)]);
+ R(`<button class="link" onclick="home()">‹ 返回</button><div class="bar"><i style="width:${(tot-Math.min(Q.length,tot))/tot*100}%"></i></div>
+ <div class="card"><div class="word">${w[0]}</div><div class="row"><button class="btn alt" onclick="speak('${w[0]}')">再聽一次</button></div></div>
+ ${o.map(j=>`<button class="opt" id="o${j}" onclick="ans(${j},${i})">${W[j][2]}</button>`).join("")}`);
+ speak(w[0])}
+function ans(j,i){if(lock)return;lock=true;const c=j===i;$("#o"+j).classList.add(c?"good":"bad");if(!c)$("#o"+i).classList.add("good");
+ grade(i,c);Q.shift();if(c)ok++;else Q.push(i);setTimeout(lq,c?700:1600)}
+// 影子跟讀
+let SQ=[],rec=null,chunks=[],myUrl="",rcd=false,strm=null;
+function shadow(){SQ=sh(ALL()).slice(0,5);myUrl="";rcd=false;sq()}
+function sq(){if(!SQ.length)return fin("影子跟讀","你跟讀了 5 個句子。");const w=W[SQ[0]];
+ R(`<button class="link" onclick="home()">‹ 返回</button><div class="card"><div class="en">${w[3]}</div><p class="zh">${w[4]}</p>
+ <p class="zh">單字：${w[0]}（${w[2]}）</p></div>
+ <div class="row"><button class="btn" onclick="speak(W[SQ[0]][3])">1. 聽原音</button>
+ <button class="btn" id="rb" onclick="tog()">2. 開始錄音</button>
+ <button class="btn alt" id="mine" onclick="new Audio(myUrl).play()" ${myUrl?"":"disabled"}>3. 聽我的錄音</button></div>
+ <div class="row"><label class="btn alt">或：用手機錄音<input type="file" accept="audio/*" capture hidden onchange="fileRec(this)"></label></div><p class="msg" id="err"></p><div class="row"><button class="btn alt" onclick="nx()">下一句</button></div>`);speak(w[3])}
+async function tog(){if(!rcd){try{$("#err").textContent="正在要求麥克風權限…";const to=setTimeout(()=>{const e=$("#err");if(e&&e.textContent.startsWith("正在"))e.textContent="沒有跳出權限視窗：這個嵌入式頁面可能被瀏覽器限制使用麥克風。請改用下方「用手機錄音」按鈕，或告訴 Claude。"},4000);strm=await navigator.mediaDevices.getUserMedia({audio:true});clearTimeout(to);$("#err").textContent="";rec=new MediaRecorder(strm);chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{strm.getTracks().forEach(t=>t.stop());myUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/mp4"}));$("#mine").disabled=false;$("#rb").textContent="重新錄音"};
+ rec.start();rcd=true;$("#rb").textContent="停止錄音"}catch(e){$("#err").textContent="無法使用麥克風：請在 Safari 允許麥克風權限。如果仍不行，請回到聊天告訴我。"}}
+ else{rec.stop();rcd=false}}
+function fileRec(i){const f=i.files[0];if(!f)return;myUrl=URL.createObjectURL(f);$("#mine").disabled=false;$("#err").textContent="已載入你的錄音，可以按 3 播放。"}
+function nx(){if(rcd){rec.stop();rcd=false}S.xp+=5;S.today++;touch();SQ.shift();myUrl="";sq()}
+// 翻牌配對
+let C=[],sel=null,found=0,t0=0,tm=null,busy=false;
+function match(){C=sh(sh(ALL()).slice(0,6).flatMap(i=>[{i,s:0},{i,s:1}]));sel=null;found=0;busy=false;t0=Date.now();clearInterval(tm);mr();
+ tm=setInterval(()=>{const e=$("#tm");if(e)e.textContent=Math.floor((Date.now()-t0)/1000)+" 秒"},500)}
+function mr(){R(`<button class="link" onclick="clearInterval(tm);home()">‹ 返回</button><p class="sub">配對 ${found}/6　<span id="tm">${Math.floor((Date.now()-t0)/1000)} 秒</span></p>
+ <div class="grid">${C.map((c,k)=>`<button class="mc ${c.up?"up":""} ${c.ok?"ok":""}" onclick="flip(${k})">${c.up||c.ok?(c.s?W[c.i][2]:W[c.i][0]):"？"}</button>`).join("")}</div>`)}
+function flip(k){const c=C[k];if(busy||c.up||c.ok)return;c.up=1;if(!c.s)speak(W[c.i][0]);
+ if(sel===null){sel=k;mr();return}
+ const a=C[sel];
+ if(a.i===c.i&&a.s!==c.s){a.up=c.up=0;a.ok=c.ok=1;found++;sel=null;
+  if(found===6){clearInterval(tm);const s=Math.floor((Date.now()-t0)/1000),x=Math.max(10,100-s);S.xp+=x;S.today+=6;touch();mr();
+   return setTimeout(()=>fin("翻牌配對",`用時 ${s} 秒，獲得 ${x} XP`),700)}mr()}
+ else{busy=true;mr();setTimeout(()=>{a.up=c.up=0;sel=null;busy=false;mr()},800)}}
+try{speechSynthesis.getVoices()}catch(e){}
+home();
+</script></body></html>
